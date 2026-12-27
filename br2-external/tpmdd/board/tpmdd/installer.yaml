@@ -1,0 +1,31 @@
+branding:
+  name: linux-tpmdd
+
+partitions:
+  efi: 1G
+  rootMin: 8G
+  rootFs: ext4
+  home: null
+
+labels:
+  root: tpmdd-root
+  swap: tpmdd-swap
+
+identity:
+  keymap: us
+  locale: en_US.UTF-8
+  timezone: UTC
+  hostname: linux-tpmdd
+
+homed:
+  groups: [wheel]
+  identityPath: /var/lib/puu/identity.json
+
+image:
+  expectedDigest: "@OCI_DIGEST@"
+  sourceLabel: null
+  sourceMount: /run/initramfs/live/payload
+
+serialConsole:
+  x86_64: console=ttyS0,115200n8
+  aarch64: console=ttyAMA0,115200n8

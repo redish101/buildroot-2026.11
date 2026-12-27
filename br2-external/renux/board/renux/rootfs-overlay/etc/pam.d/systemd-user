@@ -1,0 +1,10 @@
+#%PAM-1.0
+# Used by systemd --user instances (no systemd-homed in this image).
+account  include  system-auth
+session  optional pam_umask.so
+session  required pam_env.so
+session  optional pam_loginuid.so
+session  optional pam_namespace.so
+session  optional pam_keyinit.so force revoke
+session  include  system-auth
+session  optional pam_systemd.so

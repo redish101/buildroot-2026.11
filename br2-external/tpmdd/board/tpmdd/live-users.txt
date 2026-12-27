@@ -1,0 +1,2 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+tpmdd -2 tpmdd -2 - /var/home/tpmdd /bin/bash wheel Live test user

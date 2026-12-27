@@ -1,0 +1,12 @@
+[connection]
+id=renux-ethernet
+uuid=eedddbf0-702d-4e1d-8dc3-6178fe2ad344
+type=ethernet
+autoconnect=true
+autoconnect-priority=10
+
+[ipv4]
+method=auto
+
+[ipv6]
+method=auto

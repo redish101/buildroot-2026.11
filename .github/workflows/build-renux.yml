@@ -1,0 +1,155 @@
+name: Build RENUX x86_64 ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag. Leave empty for renux-build-<run_number>'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: renux-x86_64-iso
+  cancel-in-progress: false
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RENUX_BUILD_DIR: ${{ github.workspace }}/output-renux
+
+    steps:
+      - name: Checkout Buildroot and RENUX external tree
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Buildroot host dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=3 update -y
+          sudo DEBIAN_FRONTEND=noninteractive apt-get \
+            -o Acquire::Retries=3 install -y --no-install-recommends \
+            autoconf automake bc bison build-essential ca-certificates cpio \
+            curl diffutils file flex g++ gawk gettext gh git gzip \
+            libncurses-dev libssl-dev libtool locales make patch perl \
+            pkg-config python3 rsync tar unzip wget xz-utils
+          sudo locale-gen en_US.UTF-8
+          echo 'LANG=en_US.UTF-8' >> "$GITHUB_ENV"
+          echo 'LC_ALL=en_US.UTF-8' >> "$GITHUB_ENV"
+
+      - name: Validate manual release tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          tag="${INPUT_TAG:-renux-build-${GITHUB_RUN_NUMBER}}"
+          if ! [[ "$tag" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ ]]; then
+            echo "::error::Invalid release tag. Use 1-100 letters, digits, '.', '_' or '-'."
+            exit 1
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::error::Release '$tag' already exists. Choose a different tag."
+            exit 1
+          fi
+          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
+          echo "Release tag: $tag"
+
+      - name: Free runner disk space
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+            /usr/local/share/boost /usr/share/swift /usr/local/share/chromium \
+            /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache || true
+          sudo apt-get clean
+          df -h /
+
+      - name: Prepare writable Buildroot cache directories
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /cache/dl /cache/ccache
+          sudo chown -R "$USER:$USER" /cache
+
+      - name: Configure Buildroot
+        run: ./br2-external/renux/build.sh configure
+
+      - name: Build RENUX x86_64 ISO
+        run: ./br2-external/renux/build.sh BR2_JLEVEL=4
+
+      - name: Prepare release assets
+        run: |
+          set -euo pipefail
+          images="${RENUX_BUILD_DIR}/images"
+          iso="$images/renux-x86_64.iso"
+          test -s "$iso"
+          sha="$(sha256sum "$iso" | awk '{print $1}')"
+          printf '%s  renux-x86_64.iso\n' "$sha" > "$images/renux-x86_64.iso.sha256"
+          cp "$RENUX_BUILD_DIR/.config" "$images/renux-x86_64.config"
+
+          # Reclaim intermediates before splitting the (possibly >2 GiB) ISO.
+          du -sh "$RENUX_BUILD_DIR"
+          rm -rf "$RENUX_BUILD_DIR/build" "$RENUX_BUILD_DIR/host" \
+            "$RENUX_BUILD_DIR/staging" "$RENUX_BUILD_DIR/target" \
+            "$RENUX_BUILD_DIR/per-package"
+
+          mkdir -p release-assets
+          mv "$iso" release-assets/renux-x86_64.iso
+          mv "$images/renux-x86_64.iso.sha256" release-assets/
+          mv "$images/renux-x86_64.config" release-assets/
+
+          size=$(stat -c%s release-assets/renux-x86_64.iso)
+          echo "ISO size: $size bytes"
+          if [ "$size" -gt 2000000000 ]; then
+            split -b 1800M -d -a 2 --numeric-suffixes=1 \
+              release-assets/renux-x86_64.iso release-assets/renux-x86_64.iso.part-
+            rm -f release-assets/renux-x86_64.iso
+          fi
+
+          cat > release-assets/README.txt <<'EOF'
+          RENUX x86_64 GNOME big-screen clock image
+
+          The SHA-256 file always describes the complete ISO.
+
+          If this release contains renux-x86_64.iso.part-NN files, reassemble:
+              cat renux-x86_64.iso.part-* > renux-x86_64.iso
+
+          Verify the image:
+              sha256sum -c renux-x86_64.iso.sha256
+
+          Write to a USB drive (replace /dev/sdX with the whole drive, not a partition):
+              sudo dd if=renux-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+              sync
+
+          Boot the USB drive in UEFI mode.
+          Default login: renux / renux, root password: renux. Change these before deployment.
+          EOF
+
+          {
+            echo "RENUX x86_64 GNOME big-screen clock image."
+            echo
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "- ISO SHA-256: $sha"
+            echo "- ISO size: $size bytes"
+            echo
+            echo "See README.txt in the release assets for verification, USB flashing and login details."
+          } > release-notes.md
+
+          ls -lh release-assets
+          df -h /
+
+      - name: Publish GitHub Release
+        run: |
+          set -euo pipefail
+          gh release create "$RELEASE_TAG" release-assets/* \
+            --target "$GITHUB_SHA" \
+            --title "RENUX x86_64 GNOME image $RELEASE_TAG" \
+            --notes-file release-notes.md
+          echo "Published release: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$RELEASE_TAG" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2024-2026 Jarkko Sakkinen <jarkko@kernel.org>
+# Copyright (C) Opinsys Oy 2026
+
+config BR2_TPMDD_LIVE_IMAGE
+	bool
+	default y
+	select BR2_PACKAGE_HOST_DRACUT
+
+menu "TPMDD packages"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/accountsservice/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/adwaita-fonts/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/appstream/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/composefs/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/bootc/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/colord/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/dconf/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/evolution-data-server/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/flatpak/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/gcr3/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/gdm/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/geoclue/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/geocode-glib/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/gjs/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/glycin/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/gnome-backgrounds/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/gnome-desktop/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/gnome-keyring/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/gnome-session/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/gnome-settings-daemon/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/gnome-shell/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/gweather-locations/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/ibus/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/iso-codes/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/keys-test/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/libadwaita/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/libei/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/libfyaml/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/libgrapheme/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/libgusb/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/libgweather/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/libnotify/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/mozjs140/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/mutter/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/nvidia-graphics/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/rtkit/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/toolbx/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/tpm2sh/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/tpmdd-test/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/xdg-desktop-portal/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/xdg-desktop-portal-gnome/Config.in"
+source "$BR2_EXTERNAL_TPMDD_PATH/package/xdg-desktop-portal-gtk/Config.in"
+endmenu

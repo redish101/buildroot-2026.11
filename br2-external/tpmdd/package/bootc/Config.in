@@ -1,0 +1,41 @@
+config BR2_PACKAGE_BOOTC
+	bool "bootc"
+	depends on BR2_PACKAGE_HOST_RUSTC_ARCH_SUPPORTS
+	depends on BR2_INIT_SYSTEMD
+	depends on BR2_PACKAGE_LIBGPG_ERROR_ARCH_SUPPORTS # libostree
+	depends on BR2_TOOLCHAIN_HAS_THREADS # libostree, composefs
+	depends on BR2_USE_WCHAR # libostree
+	depends on BR2_USE_MMU # libostree, composefs
+	depends on !BR2_STATIC_LIBS # libostree, composefs
+	depends on !BR2_TOOLCHAIN_USES_MUSL # libostree
+	depends on BR2_TOOLCHAIN_HEADERS_AT_LEAST_5_8 # libostree
+	select BR2_PACKAGE_COMPOSEFS
+	select BR2_PACKAGE_LIBOSTREE
+	select BR2_PACKAGE_OPENSSL
+	select BR2_PACKAGE_UTIL_LINUX
+	select BR2_PACKAGE_UTIL_LINUX_NSENTER
+	select BR2_PACKAGE_UTIL_LINUX_UNSHARE
+	select BR2_PACKAGE_UTIL_LINUX_WIPEFS
+	select BR2_PACKAGE_ZSTD
+	help
+	  bootc transactionally fetches OCI containers as a bootable
+	  host system. This package provides the bootc binary, its
+	  systemd units and dracut module.
+
+	  https://github.com/bootc-dev/bootc
+
+comment "bootc needs systemd and a uClibc or glibc toolchain w/ threads, dynamic library, wchar, headers >= 5.8"
+	depends on BR2_PACKAGE_HOST_RUSTC_ARCH_SUPPORTS
+	depends on BR2_PACKAGE_LIBGPG_ERROR_ARCH_SUPPORTS
+	depends on BR2_USE_MMU
+	depends on !BR2_INIT_SYSTEMD || !BR2_TOOLCHAIN_HAS_THREADS \
+		|| BR2_STATIC_LIBS || !BR2_USE_WCHAR || BR2_TOOLCHAIN_USES_MUSL \
+		|| !BR2_TOOLCHAIN_HEADERS_AT_LEAST_5_8
+
+config BR2_PACKAGE_BOOTC_SELINUX
+	bool
+	default y
+	depends on BR2_PACKAGE_BOOTC && BR2_PACKAGE_LIBSELINUX
+	depends on BR2_PACKAGE_LLVM_ARCH_SUPPORTS # host-clang
+	depends on BR2_HOST_GCC_AT_LEAST_7 # host-clang
+	select BR2_HOST_CMAKE_AT_LEAST_3_20 # host-clang

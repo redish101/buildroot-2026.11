@@ -1,0 +1,9 @@
+config BR2_PACKAGE_RENUX_CLOCK
+	bool "renux-clock (Qt 6 big-screen clock)"
+	depends on BR2_PACKAGE_QT6WAYLAND
+	select BR2_PACKAGE_QT6BASE_WIDGETS
+	help
+	  A full-window Qt 6 Widgets clock for the RENUX big screen.
+	  It uses the Wayland QPA and deliberately calls showMaximized()
+	  instead of full-screen so that the GNOME Shell top bar stays
+	  visible. It is started automatically after GNOME autologin.

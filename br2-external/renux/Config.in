@@ -1,0 +1,5 @@
+menu "RENUX big-screen packages"
+
+source "$BR2_EXTERNAL_RENUX_PATH/package/renux-clock/Config.in"
+
+endmenu

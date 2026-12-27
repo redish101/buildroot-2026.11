@@ -1,0 +1,31 @@
+# RENUX system-wide GNOME defaults. Keep the GNOME Shell top bar enabled.
+
+[org/gnome/desktop/interface]
+clock-format='24h'
+clock-show-date=true
+clock-show-weekday=true
+clock-show-seconds=true
+color-scheme='prefer-dark'
+enable-animations=false
+
+[org/gnome/desktop/session]
+idle-delay=uint32 0
+
+[org/gnome/desktop/screensaver]
+lock-enabled=false
+idle-activation-enabled=false
+
+[org/gnome/desktop/lockdown]
+disable-lock-screen=true
+
+[org/gnome/settings-daemon/plugins/power]
+sleep-inactive-ac-type='nothing'
+sleep-inactive-battery-type='nothing'
+idle-dim=false
+power-button-action='nothing'
+
+[org/gnome/desktop/notifications]
+show-banners=false
+
+[org/gnome/shell]
+disable-user-extensions=true

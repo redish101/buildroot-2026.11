@@ -1,0 +1,2 @@
+# username uid group gid password home shell groups comment
+renux 1000 renux 1000 =renux /home/renux /bin/bash video,input,audio,render,plugdev,wheel "RENUX big screen user"

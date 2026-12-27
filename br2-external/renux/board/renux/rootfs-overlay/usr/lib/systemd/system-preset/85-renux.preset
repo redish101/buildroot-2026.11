@@ -1,0 +1,10 @@
+# RENUX system services. Buildroot applies system presets after post-build.
+enable gdm.service
+enable getty@.service tty2 tty3 tty4 tty5 tty6
+enable NetworkManager.service
+enable systemd-timesyncd.service
+enable upower.service
+enable colord.service
+enable rtkit-daemon.service
+disable systemd-networkd.service
+disable systemd-networkd-wait-online.service

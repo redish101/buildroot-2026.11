@@ -1,0 +1,6 @@
+# RENUX user session services (applied by post-build.sh).
+enable dbus.socket
+enable pipewire.socket
+enable pipewire-pulse.socket
+enable wireplumber.service
+disable pulseaudio.*

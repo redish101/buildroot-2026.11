@@ -1,0 +1,72 @@
+#!/bin/sh
+
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) Jarkko Sakkinen 2026
+
+set -f
+
+mode=${0##*/}
+case "$mode" in
+  dracut-getarg|dracut-getargs) ;;
+  *)
+    echo "ERROR: 'dracut-util' has to be called via a symlink to the tool name." >&2
+    exit 1
+    ;;
+esac
+
+if [ "${CMDLINE+x}" != x ]; then
+  echo "ERROR: CMDLINE env not set" >&2
+  exit 1
+fi
+
+if [ "$#" -ne 1 ]; then
+  echo "ERROR: Number of arguments invalid" >&2
+  exit 1
+fi
+
+query=$1
+key=${query%%=*}
+expected_value=
+case "$query" in
+  *=*) expected_value=${query#*=} ;;
+esac
+
+if [ -z "$key" ]; then
+  echo "ERROR: search key undefined" >&2
+  exit 1
+fi
+
+# getargs prints every match. getarg considers only the last occurrence.
+found=0
+for arg in $CMDLINE; do
+  case "$arg" in
+    \"*) arg=${arg#\"}; arg=${arg%\"} ;;
+  esac
+  [ "${arg%%=*}" = "$key" ] || continue
+
+  case "$arg" in
+    *=*)
+      value=${arg#*=}
+      case "$value" in
+        \"*) value=${value#\"}; value=${value%\"} ;;
+      esac
+      ;;
+    *) unset value ;;
+  esac
+
+  if [ "$mode" = dracut-getargs ]; then
+    if [ -n "$expected_value" ] && [ "${value-}" != "$expected_value" ]; then
+      continue
+    fi
+    printf '%s\n' "${value-$key}"
+  fi
+  found=1
+done
+
+[ "$found" -eq 1 ] || exit 1
+[ "$mode" = dracut-getarg ] || exit 0
+if [ -n "$expected_value" ]; then
+  [ "${value-}" = "$expected_value" ]
+elif [ "${value+x}" = x ]; then
+  printf '%s\n' "$value"
+fi

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=RENUX Big Screen Clock
+Comment=Full-window clock for the RENUX big-screen display
+Exec=env QT_QPA_PLATFORM=wayland /usr/bin/renux-clock
+TryExec=/usr/bin/renux-clock
+OnlyShowIn=GNOME;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

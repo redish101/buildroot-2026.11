@@ -1,0 +1,6 @@
+#%PAM-1.0
+# Local credentials only; this image does not use systemd-homed.
+auth     required pam_unix.so nullok
+account  required pam_unix.so
+password required pam_unix.so sha512 shadow
+session  required pam_unix.so
